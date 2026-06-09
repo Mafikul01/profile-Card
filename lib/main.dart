@@ -313,9 +313,11 @@ class ProfileHomePage extends StatelessWidget {
             Icons.phone_outlined,
             '+8801788302771',
             onTap: () async {
-              final Uri uri = Uri.parse('https://wa.me/+8801788302771');
-              if (await canLaunchUrl(uri)) {
+              final Uri uri = Uri.parse('https://wa.me/8801788302771');
+              try {
                 await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } catch (e) {
+                debugPrint('Could not launch WhatsApp: $e');
               }
             },
           ),
@@ -564,8 +566,10 @@ class ProfileHomePage extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () async {
                 final Uri uri = Uri.parse('https://mafikul.netlify.app/');
-                if (await canLaunchUrl(uri)) {
+                try {
                   await launchUrl(uri, mode: LaunchMode.externalApplication);
+                } catch (e) {
+                  debugPrint('Could not launch portfolio: $e');
                 }
               },
               icon: const Icon(Icons.web, size: 20),
@@ -660,8 +664,10 @@ class ProfileHomePage extends StatelessWidget {
       child: InkWell(
         onTap: () async {
           final Uri uri = Uri.parse(url);
-          if (await canLaunchUrl(uri)) {
+          try {
             await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } catch (e) {
+            debugPrint('Could not launch project: $e');
           }
         },
         borderRadius: BorderRadius.circular(16),
@@ -775,10 +781,10 @@ class ProfileHomePage extends StatelessWidget {
     return ElevatedButton.icon(
       onPressed: () async {
         final Uri uri = Uri.parse(url);
-        if (await canLaunchUrl(uri)) {
+        try {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
-        } else {
-          debugPrint('Could not launch $url');
+        } catch (e) {
+          debugPrint('Could not launch $url: $e');
         }
       },
       icon: Icon(icon, size: 18),
@@ -826,30 +832,34 @@ class _InteractiveContactItemState extends State<InteractiveContactItem> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       cursor: isClickable ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      child: GestureDetector(
+      child: InkWell(
         onTap: widget.onTap,
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: currentColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: currentColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(widget.icon, size: 20, color: currentColor),
               ),
-              child: Icon(widget.icon, size: 20, color: currentColor),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                widget.text,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: (_isHovered && isClickable) ? hoverColor : const Color(0xFF4A5568),
-                  fontWeight: (_isHovered && isClickable) ? FontWeight.w600 : FontWeight.normal,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  widget.text,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: (_isHovered && isClickable) ? hoverColor : const Color(0xFF4A5568),
+                    fontWeight: (_isHovered && isClickable) ? FontWeight.w600 : FontWeight.normal,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
